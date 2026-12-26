@@ -2141,7 +2141,7 @@ wayl_win_init(struct terminal *term, const char *token)
         xdg_toplevel_icon_v1_destroy(icon);
     }
 
-    if (term->conf->gamma_correct) {
+    if (term->conf->gamma_correct != GAMMA_CORRECT_DISABLED) {
         if (wayl->color_management.img_description != NULL) {
             xassert(wayl->color_management.manager != NULL);
 
@@ -2714,7 +2714,7 @@ wayl_win_subsurface_new_with_custom_parent(
     }
 
     surf->surface.color_management = NULL;
-    if (win->term->conf->gamma_correct &&
+    if (win->term->conf->gamma_correct != GAMMA_CORRECT_DISABLED &&
         wayl->color_management.img_description != NULL)
     {
         xassert(wayl->color_management.manager != NULL);
@@ -2876,9 +2876,9 @@ wayl_activate(struct wayland *wayl, struct wl_window *win, const char *token)
     xdg_activation_v1_activate(wayl->xdg_activation, token, win->surface.surf);
 }
 
-bool
+enum gamma_correct
 wayl_do_linear_blending(const struct wayland *wayl, const struct config *conf)
 {
-    return conf->gamma_correct &&
-           wayl->color_management.img_description != NULL;
+    return wayl->color_management.img_description != NULL
+        ? conf->gamma_correct : GAMMA_CORRECT_DISABLED;
 }

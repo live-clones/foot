@@ -21,9 +21,30 @@ static void sixel_put_generic(struct terminal *term, uint8_t c);
 static void sixel_put_ar_11(struct terminal *term, uint8_t c);
 
 static uint32_t
-color_decode_srgb(const struct terminal *term, uint16_t r, uint16_t g, uint16_t b)
+color_decode(const struct terminal *term, uint16_t r, uint16_t g, uint16_t b)
 {
-    if (term->sixel.linear_blending) {
+    switch (term->sixel.gamma_correct) {
+    case GAMMA_CORRECT_DISABLED:
+        if (term->sixel.use_10bit) {
+            r <<= 2;
+            g <<= 2;
+            b <<= 2;
+        }
+        break;
+
+    case GAMMA_CORRECT_GAMMA22:
+        if (term->sixel.use_10bit) {
+            r = gamma22_decode_8_to_16(r) >> 6;
+            g = gamma22_decode_8_to_16(g) >> 6;
+            b = gamma22_decode_8_to_16(b) >> 6;
+        } else {
+            r = gamma22_decode_8_to_8(r);
+            g = gamma22_decode_8_to_8(g);
+            b = gamma22_decode_8_to_8(b);
+        }
+        break;
+
+    case GAMMA_CORRECT_SRGB:
         if (term->sixel.use_10bit) {
             r = srgb_decode_8_to_16(r) >> 6;
             g = srgb_decode_8_to_16(g) >> 6;
@@ -33,12 +54,7 @@ color_decode_srgb(const struct terminal *term, uint16_t r, uint16_t g, uint16_t 
             g = srgb_decode_8_to_8(g);
             b = srgb_decode_8_to_8(b);
         }
-    } else {
-        if (term->sixel.use_10bit) {
-            r <<= 2;
-            g <<= 2;
-            b <<= 2;
-        }
+        break;
     }
 
     uint32_t color;
@@ -110,7 +126,7 @@ sixel_init(struct terminal *term, int p1, int p2, int p3)
     term->sixel.image.height = 0;
     term->sixel.image.alloc_height = 0;
     term->sixel.image.bottom_pixel = 0;
-    term->sixel.linear_blending = wayl_do_linear_blending(term->wl, term->conf);
+    term->sixel.gamma_correct = wayl_do_linear_blending(term->wl, term->conf);
     term->sixel.pixman_fmt = PIXMAN_a8r8g8b8;
 
     /*
@@ -148,12 +164,14 @@ sixel_init(struct terminal *term, int p1, int p2, int p3)
             term->sixel.private_palette, term->conf->colors_dark.sixel,
             active_palette_entries * sizeof(term->sixel.private_palette[0]));
 
-        if (term->sixel.linear_blending || term->sixel.use_10bit) {
+        if (term->sixel.gamma_correct != GAMMA_CORRECT_DISABLED ||
+            term->sixel.use_10bit)
+        {
             for (size_t i = 0; i < active_palette_entries; i++) {
                 uint8_t r = (term->sixel.private_palette[i] >> 16) & 0xff;
                 uint8_t g = (term->sixel.private_palette[i] >> 8) & 0xff;
                 uint8_t b = (term->sixel.private_palette[i] >> 0) & 0xff;
-                term->sixel.private_palette[i] = color_decode_srgb(term, r, g, b);
+                term->sixel.private_palette[i] = color_decode(term, r, g, b);
             }
         }
 
@@ -167,12 +185,14 @@ sixel_init(struct terminal *term, int p1, int p2, int p3)
                 term->sixel.shared_palette, term->conf->colors_dark.sixel,
                 active_palette_entries * sizeof(term->sixel.shared_palette[0]));
 
-            if (term->sixel.linear_blending || term->sixel.use_10bit) {
+            if (term->sixel.gamma_correct != GAMMA_CORRECT_DISABLED ||
+                term->sixel.use_10bit)
+            {
                 for (size_t i = 0; i < active_palette_entries; i++) {
                     uint8_t r = (term->sixel.shared_palette[i] >> 16) & 0xff;
                     uint8_t g = (term->sixel.shared_palette[i] >> 8) & 0xff;
                     uint8_t b = (term->sixel.shared_palette[i] >> 0) & 0xff;
-                    term->sixel.shared_palette[i] = color_decode_srgb(term, r, g, b);
+                    term->sixel.shared_palette[i] = color_decode(term, r, g, b);
                 }
             }
         } else {
@@ -2093,7 +2113,7 @@ decgci(struct terminal *term, uint8_t c)
                 LOG_DBG("setting palette #%d = RGB %hu/%hu/%hu",
                         term->sixel.color_idx, r, g, b);
 
-                term->sixel.palette[term->sixel.color_idx] = color_decode_srgb(term, r, g, b);
+                term->sixel.palette[term->sixel.color_idx] = color_decode(term, r, g, b);
                 break;
             }
             }

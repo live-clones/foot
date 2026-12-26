@@ -227,6 +227,12 @@ enum underline_style {
     UNDERLINE_DASHED,
 };
 
+enum gamma_correct {
+    GAMMA_CORRECT_DISABLED,
+    GAMMA_CORRECT_GAMMA22,  /* Decode with gamma 2.2 */
+    GAMMA_CORRECT_SRGB,     /* Decode with sRGB piece-wise */
+};
+
 struct config {
     char *conf_path;
     char *term;
@@ -268,7 +274,7 @@ struct config {
     enum { STARTUP_WINDOWED, STARTUP_MAXIMIZED, STARTUP_FULLSCREEN } startup_mode;
 
     bool dpi_aware;
-    bool gamma_correct;
+    enum gamma_correct gamma_correct;
     bool uppercase_regex_insert;
     struct config_font_list fonts[4];
     struct font_size_adjustment font_size_adjustment;

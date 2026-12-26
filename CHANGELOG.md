@@ -77,9 +77,9 @@
 
 * `gamma-correct-blending` can now be set to `disabled`, `gamma22` and
   `srgb`, in addition to a boolean value. All _"yes"_ like boolean
-  values map to `gamma22`. Use `srgb` if your compositors uses the
-  sRGB piece-wise decode/encode function, rather than the more common
-  gamma 2.2 function.
+  values map to `gamma22`. Use `srgb` if your compositor uses the sRGB
+  piece-wise decode/encode function, rather than the more common gamma
+  2.2 function.
 
 
 ### Changed

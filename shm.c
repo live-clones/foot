@@ -1000,8 +1000,6 @@ shm_chain_new(struct wayland *wayl, bool scrollable, size_t pix_instances,
 
     static bool have_logged = false;
     static bool have_logged_10_fallback = false;
-
-#if defined(HAVE_PIXMAN_RGBA_16)
     static bool have_logged_16_fallback = false;
 
     if (desired_bit_depth == SHM_BITS_16) {
@@ -1023,7 +1021,6 @@ shm_chain_new(struct wayland *wayl, bool scrollable, size_t pix_instances,
             }
         }
     }
-#endif
 
     if (desired_bit_depth >= SHM_BITS_10 && pixman_fmt == PIXMAN_a8r8g8b8) {
         if (wayl->shm_have_argb2101010) {
@@ -1102,9 +1099,7 @@ shm_chain_bit_depth(const struct buffer_chain *chain)
 
     return fmt == PIXMAN_a8r8g8b8
         ? SHM_BITS_8
-#if defined(HAVE_PIXMAN_RGBA_16)
         : fmt == PIXMAN_a16b16g16r16
             ? SHM_BITS_16
-#endif
         : SHM_BITS_10;
 }

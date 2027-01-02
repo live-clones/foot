@@ -145,7 +145,7 @@ endif
 math = cc.find_library('m')
 threads = [dependency('threads'), cc.find_library('stdthreads', required: false)]
 libepoll = dependency('epoll-shim', required: false)
-pixman = dependency('pixman-1')
+pixman = dependency('pixman-1', version: '>=0.46.0')
 wayland_protocols = dependency('wayland-protocols', version: '>=1.41',
                                fallback: 'wayland-protocols',
                                default_options: ['tests=false'])
@@ -157,10 +157,6 @@ utf8proc = dependency('libutf8proc', required: get_option('grapheme-clustering')
 
 if utf8proc.found()
   add_project_arguments('-DFOOT_GRAPHEME_CLUSTERING=1', language: 'c')
-endif
-
-if pixman.version().version_compare('>=0.46.0')
-  add_project_arguments('-DHAVE_PIXMAN_RGBA_16', language: 'c')
 endif
 
 tllist = dependency('tllist', version: '>=1.1.0', fallback: 'tllist')

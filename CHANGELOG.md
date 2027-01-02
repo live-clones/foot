@@ -86,6 +86,7 @@
 
 * Default value of `security.osc52` from `enabled` to `disabled`
   ([#1867][1867]+[#2539][2539]).
+* Pixman >= 0.4.6.0 is now required.
 
 [1867]: https://codeberg.org/dnkl/foot/issues/1867
 [2539]: https://codeberg.org/dnkl/foot/issues/2539

@@ -526,6 +526,7 @@ struct wayland {
     bool shm_have_argb2101010:1;
     bool shm_have_abgr2101010:1;
     bool shm_have_abgr161616:1;
+    bool shm_have_abgr32323232f:1;
 };
 
 struct wayland *wayl_init(

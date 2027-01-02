@@ -237,6 +237,7 @@ shm_format(void *data, struct wl_shm *wl_shm, uint32_t format)
     case WL_SHM_FORMAT_ARGB2101010: wayl->shm_have_argb2101010 = true; break;
     case WL_SHM_FORMAT_ABGR2101010: wayl->shm_have_abgr2101010 = true; break;
     case WL_SHM_FORMAT_ABGR16161616: wayl->shm_have_abgr161616 = true; break;
+    case WL_SHM_FORMAT_ABGR32323232F: wayl->shm_have_abgr32323232f = true; break;
     }
 
 #if defined(_DEBUG) && LOG_ENABLE_DBG == 1

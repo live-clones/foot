@@ -224,7 +224,7 @@ empty string to be set, but it must be quoted: *KEY=""*
 	
 	In order to represent colors faithfully, higher precision image
 	buffers are required. By default, foot will use either 16-bit, or
-	10-bit color channels, depending on availability, when
+	32-bit color channels, depending on availability, when
 	gamma-correct blending is enabled. However, the high precision
 	buffers are slow; if you want to use gamma-correct blending, but
 	prefer speed (throughput and input latency) over accurate colors,
@@ -2148,10 +2148,13 @@ any of these options.
 	
 	*16-bit* uses 16 bits for each color channel, alpha included. 8
 	bytes per pixel. If available, this is the default when
-	*gamma-correct-blending=yes*.
+	*gamma-correct-blending=yes* and 16-bit surfaces are supported by
+	the compositor.
 	
 	*32-bit* uses 32 bits (floats) for each color channel, alpha
-	included. 16 bytes per pixel.
+	included. 16 bytes per pixel. This is the fallback format when
+	*gamma-correct-blending=yes*, and the compositor does not support
+	16-bit surfaces.
 	
 	Note that both *10-bit*, *16-bit* and *32-bit* are much slower
 	than *8-bit*; if you want to use gamma-correct blending, and if

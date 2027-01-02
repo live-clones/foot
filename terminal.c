@@ -1294,7 +1294,10 @@ term_init(const struct config *conf, struct fdm *fdm, struct reaper *reaper,
     const enum shm_bit_depth desired_bit_depth =
         conf->tweak.surface_bit_depth == SHM_BITS_AUTO
             ? (wayl_do_linear_blending(wayl, conf) != GAMMA_CORRECT_DISABLED
-               ? SHM_BITS_16 : SHM_BITS_8)
+               ? wayl->shm_have_abgr161616 ? SHM_BITS_16
+               : wayl->shm_have_abgr32323232f ? SHM_BITS_32
+               : SHM_BITS_8
+               : SHM_BITS_8)
             : conf->tweak.surface_bit_depth;
 
     const struct color_theme *theme = NULL;

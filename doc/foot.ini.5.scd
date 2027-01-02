@@ -2133,25 +2133,32 @@ any of these options.
 
 *surface-bit-depth*
 	Selects which RGB bit depth to use for image buffers. One of
-	*auto*, *8-bit*, *10-bit* or *16-bit*.
+	*auto*, *8-bit*, *10-bit*, *16-bit*, or *32-bit*.
 	
 	*auto* chooses bit depth depending on other settings, and
 	availability.
 	
-	*8-bit*, uses 8 bits for each color channel, alpha included. This
-	is the default when *gamma-correct-blending=no*.
+	*8-bit*, uses 8 bits for each color channel, alpha included. 4
+	bytes per pixwel. This is the default when
+	*gamma-correct-blending=no*.
 	
 	*10-bit* uses 10 bits for each RGB channel, and 2 bits for the
 	alpha channel. Thus, it provides higher precision color channels,
-	but a lower precision alpha channel.
+	but a lower precision alpha channel. 4 bytes per pixel.
 	
-	*16-bit* 16 bits for each color channel, alpha included. If
-	available, this is the default when *gamma-correct-blending=yes*.
+	*16-bit* uses 16 bits for each color channel, alpha included. 8
+	bytes per pixel. If available, this is the default when
+	*gamma-correct-blending=yes*.
 	
-	Note that both *10-bit* and *16-bit* are much slower than *8-bit*;
-	if you want to use gamma-correct blending, and if you prefer speed
-	(throughput and input latency) over accurate colors, you can set
-	*surface-bit-depth=8-bit* explicitly.
+	*32-bit* uses 32 bits (floats) for each color channel, alpha
+	included. 16 bytes per pixel.
+	
+	Note that both *10-bit*, *16-bit* and *32-bit* are much slower
+	than *8-bit*; if you want to use gamma-correct blending, and if
+	you prefer speed (throughput and input latency) over accurate
+	colors, you can set *surface-bit-depth=8-bit* explicitly. But note
+	that this kind of defeats the point of using gamma-correct
+	blending.
 	
 	Default: _auto_
 

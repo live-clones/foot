@@ -1094,13 +1094,28 @@ reload_fonts(struct terminal *term, bool resize_grid)
         break;
     }
 
-    if (shm_chain_bit_depth(term->render.chains.grid) >= SHM_BITS_10) {
-        /*
-         * Use a high-res buffer type for emojis. We don't want to use
-         * an a2r10g0b10 type of surface, since we need more than 2
-         * bits for alpha.
-         */
+    const enum shm_bit_depth shm_bits =
+        shm_chain_bit_depth(term->render.chains.grid);
+    switch (shm_bits) {
+    case SHM_BITS_8:
+        /* Use default */
+        break;
+    case SHM_BITS_10:
+        /* Need more alpha than a2r10g10b10 provides */
         options->color_glyphs.format = PIXMAN_a16b16g16r16;
+        break;
+
+    case SHM_BITS_16:
+        options->color_glyphs.format = PIXMAN_a16b16g16r16;
+        break;
+
+    case SHM_BITS_32:
+        options->color_glyphs.format = PIXMAN_rgb_float;
+        break;
+
+    case SHM_BITS_AUTO:
+        xassert(false);
+        break;
     }
 
     struct fcft_font *fonts[4];

@@ -3041,7 +3041,8 @@ parse_section_tweak(struct context *ctx)
 
         return value_to_enum(
                 ctx,
-                (const char *[]){"auto", "8-bit", "10-bit", "16-bit", NULL},
+                (const char *[]){
+                    "auto", "8-bit", "10-bit", "16-bit", "32-bit", NULL},
                 (int *)&conf->tweak.surface_bit_depth);
     }
 

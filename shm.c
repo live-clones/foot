@@ -1001,8 +1001,29 @@ shm_chain_new(struct wayland *wayl, bool scrollable, size_t pix_instances,
     static bool have_logged = false;
     static bool have_logged_10_fallback = false;
     static bool have_logged_16_fallback = false;
+    static bool have_logged_32_fallback = false;
 
-    if (desired_bit_depth == SHM_BITS_16) {
+    if (desired_bit_depth >= SHM_BITS_32 && pixman_fmt == PIXMAN_a8r8g8b8) {
+        if (wayl->shm_have_abgr32323232f) {
+            pixman_fmt = PIXMAN_rgba_float;
+            shm_fmt = WL_SHM_FORMAT_ABGR32323232F;
+
+            if (!have_logged) {
+                have_logged = true;
+                LOG_INFO("using 32-bit float BGR surfaces");
+            }
+        } else {
+            if (!have_logged_32_fallback) {
+                have_logged_32_fallback = true;
+
+                LOG_WARN(
+                    "32-bit surfaces requested, but compositor does not "
+                    "implement ABGR32323232F");
+            }
+        }
+    }
+
+    if (desired_bit_depth >= SHM_BITS_16 && pixman_fmt == PIXMAN_a8r8g8b8) {
         if (wayl->shm_have_abgr161616) {
             pixman_fmt = PIXMAN_a16b16g16r16;
             shm_fmt = WL_SHM_FORMAT_ABGR16161616;
@@ -1017,7 +1038,7 @@ shm_chain_new(struct wayland *wayl, bool scrollable, size_t pix_instances,
 
                 LOG_WARN(
                     "16-bit surfaces requested, but compositor does not "
-                    "implement ABGR161616+XBGR161616");
+                    "implement ABGR161616");
             }
         }
     }
@@ -1049,8 +1070,7 @@ shm_chain_new(struct wayland *wayl, bool scrollable, size_t pix_instances,
 
                 LOG_WARN(
                     "10-bit surfaces requested, but compositor does not "
-                    "implement ARGB2101010+XRGB2101010, or "
-                    "ABGR2101010+XBGR2101010");
+                    "implement ARGB2101010, or ABGR2101010");
             }
         }
     } else  {
@@ -1099,7 +1119,9 @@ shm_chain_bit_depth(const struct buffer_chain *chain)
 
     return fmt == PIXMAN_a8r8g8b8
         ? SHM_BITS_8
+        : fmt == PIXMAN_a2r10g10b10
+        ? SHM_BITS_10
         : fmt == PIXMAN_a16b16g16r16
-            ? SHM_BITS_16
-        : SHM_BITS_10;
+        ? SHM_BITS_16
+        : SHM_BITS_32;
 }

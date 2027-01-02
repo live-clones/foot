@@ -80,6 +80,8 @@
   values map to `gamma22`. Use `srgb` if your compositor uses the sRGB
   piece-wise decode/encode function, rather than the more common gamma
   2.2 function.
+* Support for 32-bit float surfaces. 32-bit surfaces are never used
+  automatically, but can be set with `tweak.surface-bit-depth=32-bit`.
 
 
 ### Changed
